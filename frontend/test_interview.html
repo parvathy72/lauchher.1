@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Interview Test</title>
+<style>
+body { font-family: Arial; padding: 20px; background: #fff9fd; }
+.btn { background: #f28bb3; color: white; border: none; padding: 10px 20px; margin: 5px; border-radius: 20px; cursor: pointer; }
+textarea { width: 100%; padding: 10px; margin: 10px 0; border-radius: 10px; }
+select { padding: 10px; margin: 10px 0; border-radius: 10px; }
+</style>
+</head>
+<body>
+<h2>🎤 Interview Practice Test</h2>
+<label>Role:</label>
+<select id="interviewRole" onchange="generateQuestion()">
+<option>Product Manager</option>
+<option>UX designer</option>
+<option>Software Engineer</option>
+<option>Marketing Manager</option>
+</select>
+<p id="interviewQ"><strong>Question:</strong> Loading...</p>
+<textarea id="interviewAnswer" rows="4" placeholder="Type your answer here..."></textarea>
+<button class="btn" onclick="generateQuestion()">Next Question ➡️</button>
+<button class="btn" onclick="resetInterview()">Restart 🔄</button>
+
+<script>
+const questionBank = {
+  'Product Manager': {
+    behavioral: ['Tell me about a time you had to prioritize competing features', 'Describe how you handled stakeholder disagreement on product direction', 'Share an example of when you had to pivot a product strategy', 'How did you balance user needs with business goals in a past project'],
+    situational: ['Your engineering team says a feature will take 3 months, but leadership wants it in 1 month. What do you do?', 'You discover a major bug right before launch. How do you handle it?', 'Two key stakeholders have conflicting visions for the product. How do you proceed?', 'Your user research contradicts what leadership believes. What is your approach?'],
+    technical: ['How do you measure product success? What metrics matter most?', 'Walk me through how you would prioritize a product backlog', 'Explain your approach to A/B testing and experimentation', 'How do you conduct user research and translate insights into features?'],
+    confidence: ['What unique perspective do you bring after your career break?', 'How has your time away strengthened your product thinking?', 'What excites you most about returning to product management?', 'How do you stay current with product trends and best practices?']
+  },
+  'UX designer': {
+    behavioral: ['Tell me about a design that did not test well. What did you learn?', 'Describe a time you advocated for the user against business constraints', 'Share how you collaborated with developers on a complex feature', 'How did you handle critical feedback on your design work?'],
+    situational: ['A developer says your design is too complex to build. How do you respond?', 'You have 2 days to redesign a key flow. What is your process?', 'User testing reveals your design confuses users. What do you do?', 'Marketing wants to add elements that hurt usability. How do you handle it?'],
+    technical: ['Walk me through your design process from research to handoff', 'How do you ensure accessibility in your designs?', 'Explain your approach to creating and maintaining design systems', 'What tools do you use for prototyping and why?'],
+    confidence: ['How has your career break influenced your design perspective?', 'What design trends are you most excited to explore?', 'How do you approach learning new design tools?', 'What makes you passionate about UX design?']
+  },
+  'Software Engineer': {
+    behavioral: ['Tell me about a challenging bug you debugged', 'Describe a time you improved code quality or performance', 'Share how you mentored or helped a teammate', 'How did you handle a tight deadline with technical constraints?'],
+    situational: ['You inherit legacy code with no documentation. What is your approach?', 'A production issue occurs during off-hours. How do you handle it?', 'Your code review receives harsh criticism. What do you do?', 'You disagree with a technical decision. How do you proceed?'],
+    technical: ['Explain the difference between SQL and NoSQL databases', 'How do you approach testing and code quality?', 'Describe your experience with version control and Git workflows', 'What is your process for learning new programming languages or frameworks?'],
+    confidence: ['How have you kept your technical skills sharp during your break?', 'What technologies are you most excited to work with?', 'How do you approach learning in a fast-changing tech landscape?', 'What unique problem-solving skills do you bring?']
+  },
+  'Marketing Manager': {
+    behavioral: ['Tell me about a successful campaign you led', 'Describe how you handled an underperforming marketing initiative', 'Share how you managed a limited marketing budget', 'How did you collaborate with sales or product teams?'],
+    situational: ['Your campaign is not hitting targets halfway through. What do you do?', 'Leadership cuts your budget by 40%. How do you adapt?', 'A competitor launches a similar campaign. What is your response?', 'You need to prove ROI for a brand awareness campaign. How?'],
+    technical: ['How do you measure marketing effectiveness?', 'Explain your approach to customer segmentation', 'What marketing tools and platforms are you proficient in?', 'How do you balance digital and traditional marketing channels?'],
+    confidence: ['How has your perspective on consumer behavior evolved?', 'What marketing trends excite you most right now?', 'How do you stay creative and innovative in your approach?', 'What unique insights do you bring to marketing strategy?']
+  }
+};
+
+let usedQuestions = [];
+let currentRole = 'Product Manager';
+
+function generateQuestion() {
+  const roleSelect = document.getElementById('interviewRole');
+  if (roleSelect) currentRole = roleSelect.value;
+  
+  const roleQuestions = questionBank[currentRole];
+  if (!roleQuestions) return;
+  
+  const categories = Object.keys(roleQuestions);
+  const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+  const categoryQuestions = roleQuestions[randomCategory];
+  
+  let availableQuestions = categoryQuestions.filter(q => !usedQuestions.includes(q));
+  if (availableQuestions.length === 0) {
+    usedQuestions = [];
+    availableQuestions = categoryQuestions;
+  }
+  
+  const question = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+  usedQuestions.push(question);
+  
+  const categoryEmoji = {
+    behavioral: '💬',
+    situational: '🧩',
+    technical: '💻',
+    confidence: '💖'
+  };
+  
+  document.getElementById('interviewQ').innerHTML = `<strong>${categoryEmoji[randomCategory]} ${randomCategory.charAt(0).toUpperCase() + randomCategory.slice(1)} Question:</strong><br>${question}`;
+  const answerBox = document.getElementById('interviewAnswer');
+  if (answerBox) answerBox.value = '';
+}
+
+function resetInterview() {
+  usedQuestions = [];
+  const answerBox = document.getElementById('interviewAnswer');
+  if (answerBox) answerBox.value = '';
+  generateQuestion();
+}
+
+window.onload = function() {
+  generateQuestion();
+};
+</script>
+</body>
+</html>

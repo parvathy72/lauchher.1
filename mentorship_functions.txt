@@ -1,0 +1,125 @@
+// Add these functions to fix.js for AI Mentorship
+
+function startMentorship() {
+  const prevRole = document.getElementById('mentorPrevRole').value;
+  const breakDuration = document.getElementById('mentorBreakDuration').value;
+  const targetRole = document.getElementById('mentorTargetRole').value;
+  const confidence = document.getElementById('mentorConfidence').value;
+  
+  if (!prevRole || !targetRole || !confidence) {
+    alert('Please fill all fields');
+    return;
+  }
+  
+  const mentorType = MentorshipSystem.assessAndAssignMentor(prevRole, breakDuration, targetRole, confidence);
+  showMentorshipDashboard();
+}
+
+function showMentorshipDashboard() {
+  MentorshipSystem.init();
+  const mentor = MentorshipSystem.mentorTypes[MentorshipSystem.userData.mentorType];
+  const progress = MentorshipSystem.getProgress();
+  const dailyTask = MentorshipSystem.getDailyTask();
+  
+  let content = `<div class="feature-page">
+    <h2>🌸 Your AI Mentor: ${mentor.icon} ${MentorshipSystem.userData.mentorType}</h2>
+    <p style="font-size:1.1rem; color:#902e68; margin-bottom:2rem;">${mentor.greeting}</p>
+    <p style="color:#aa6191; margin-bottom:2rem;"><strong>Focus:</strong> ${mentor.focus}</p>
+    
+    <div style="display:flex; gap:2rem; margin-bottom:2rem; flex-wrap:wrap;">
+      <div style="flex:1; min-width:200px; background:#ffe5f5; padding:1.5rem; border-radius:40px;">
+        <div style="font-size:2.5rem; font-weight:700; color:#c45f9b;">${progress.careerReadiness}%</div>
+        <div style="color:#902e68;">Career Readiness</div>
+        <div style="background:#ffd6e8; height:8px; border-radius:10px; margin-top:0.5rem;">
+          <div style="background:#f28bb3; height:100%; width:${progress.careerReadiness}%; border-radius:10px; transition:width 0.5s;"></div>
+        </div>
+      </div>
+      <div style="flex:1; min-width:200px; background:#ffe5f5; padding:1.5rem; border-radius:40px;">
+        <div style="font-size:2.5rem; font-weight:700; color:#c45f9b;">${progress.confidenceIndex}%</div>
+        <div style="color:#902e68;">Confidence Index</div>
+        <div style="background:#ffd6e8; height:8px; border-radius:10px; margin-top:0.5rem;">
+          <div style="background:#f4a2c6; height:100%; width:${progress.confidenceIndex}%; border-radius:10px; transition:width 0.5s;"></div>
+        </div>
+      </div>
+    </div>
+    
+    ${dailyTask ? `<div style="background:linear-gradient(135deg, #ffd9ec, #ffe5f2); padding:1.5rem; border-radius:40px; margin-bottom:2rem; border-left:5px solid #f28bb3;">
+      <h3 style="color:#791e54; margin-bottom:0.5rem;">✨ Today's Micro Action (10-20 mins)</h3>
+      <p style="font-size:1.1rem; color:#902e68; margin-bottom:1rem;">${dailyTask}</p>
+      <button class="btn-primary" style="width:auto;" onclick="completeDailyTask()">Mark Complete ✓</button>
+    </div>` : ''}
+    
+    <h3 style="color:#791e54; margin-bottom:1.5rem;">📅 6-Week Mentorship Journey</h3>
+    <div style="margin-bottom:1rem; color:#902e68;">Week ${progress.currentWeek} of 6 • ${progress.completedTasks}/${progress.totalTasks} tasks completed (${progress.progressPercent}%)</div>
+    <div style="background:#ffd6e8; height:12px; border-radius:10px; margin-bottom:2rem;">
+      <div style="background:linear-gradient(90deg, #f28bb3, #c45f9b); height:100%; width:${progress.progressPercent}%; border-radius:10px; transition:width 0.5s;"></div>
+    </div>
+    
+    ${generateWeeklyContent()}
+    
+    <button class="btn-primary" style="width:auto; margin-top:2rem; background:linear-gradient(115deg, #d4a5f9, #b47ad0);" onclick="resetMentorship()">Reset Journey 🔄</button>
+  </div>`;
+  
+  document.getElementById('mainContentArea').innerHTML = content;
+}
+
+function generateWeeklyContent() {
+  let html = '';
+  for (let week = 1; week <= 6; week++) {
+    const weekData = MentorshipSystem.weeklyProgram[week];
+    const isUnlocked = weekData.unlocked;
+    const isCurrent = week === MentorshipSystem.userData.currentWeek;
+    
+    html += `<div style="background:${isUnlocked ? '#fff' : '#f5f5f5'}; padding:1.5rem; border-radius:30px; margin-bottom:1rem; border:2px solid ${isCurrent ? '#f28bb3' : '#ffdae9'}; opacity:${isUnlocked ? '1' : '0.6'};">
+      <h4 style="color:#791e54; margin-bottom:1rem;">${isUnlocked ? '🌸' : '🔒'} Week ${week}: ${weekData.title}</h4>
+      ${isUnlocked ? `<ul style="list-style:none; padding:0;">
+        ${weekData.tasks.map((task, idx) => {
+          const taskId = `w${week}_t${idx}`;
+          const isCompleted = MentorshipSystem.userData.completedTasks.includes(taskId);
+          return `<li style="padding:0.5rem 0; display:flex; align-items:center; gap:0.5rem;">
+            <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="completeTask(${week}, ${idx})" style="width:20px; height:20px; accent-color:#f28bb3;">
+            <span style="color:${isCompleted ? '#999' : '#902e68'}; text-decoration:${isCompleted ? 'line-through' : 'none'};">${task}</span>
+          </li>`;
+        }).join('')}
+      </ul>` : '<p style="color:#999;">Complete previous week to unlock</p>'}
+    </div>`;
+  }
+  return html;
+}
+
+function completeTask(week, taskIndex) {
+  MentorshipSystem.completeTask(week, taskIndex);
+  showMentorshipDashboard();
+}
+
+function completeDailyTask() {
+  MentorshipSystem.completeDailyTask();
+  showMentorshipDashboard();
+}
+
+function resetMentorship() {
+  if (confirm('Are you sure you want to reset your mentorship journey? This will clear all progress.')) {
+    localStorage.removeItem('mentorship_data');
+    MentorshipSystem.userData = {
+      prevRole: '',
+      breakDuration: '',
+      targetRole: '',
+      skills: [],
+      confidenceLevel: 0,
+      mentorType: '',
+      currentWeek: 1,
+      completedTasks: [],
+      careerReadiness: 0,
+      confidenceIndex: 0,
+      dailyTask: null,
+      lastTaskDate: null
+    };
+    showFeature('mentorship');
+  }
+}
+
+window.startMentorship = startMentorship;
+window.showMentorshipDashboard = showMentorshipDashboard;
+window.completeTask = completeTask;
+window.completeDailyTask = completeDailyTask;
+window.resetMentorship = resetMentorship;

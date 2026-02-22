@@ -1,0 +1,14 @@
+MANUAL UPDATE REQUIRED:
+
+Open index.html in your text editor.
+
+Find line 28 which says:
+      setTimeout(() => generateQuestion(), 100);
+
+Right after that line, add these 3 lines:
+    } else if (feature === 'assessment') {
+      content = `<div class="feature-page"><h2>📊 readiness assessment</h2><div class="circle-progress" style="margin:auto; width:140px; height:140px;">74%</div><p><strong>breakdown</strong> resume 90% · skills 68% · interview 70% · profile 80%</p><p>🌸 suggestion: highlight leadership during break – you've got this!</p></div>`;
+
+Save the file and run: python server.py
+
+This adds the missing assessment feature so all features work correctly.

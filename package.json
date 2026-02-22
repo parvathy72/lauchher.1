@@ -1,0 +1,13 @@
+{
+  "name": "relaunchher",
+  "version": "1.0.0",
+  "description": "ReLaunchHer - Career comeback platform for women",
+  "main": "server.py",
+  "scripts": {
+    "start": "python server.py",
+    "dev": "python server.py"
+  },
+  "keywords": ["career", "women", "firebase", "openrouter"],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Jobs - ReLaunchHer Admin</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 10px 0; }
+        button { background: #f28bb3; color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; }
+        .success { color: green; padding: 10px; background: #e8f5e9; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Add Job - Admin Panel</h1>
+    <form id="jobForm">
+        <label>Job Title</label>
+        <input type="text" id="title" required>
+        
+        <label>Company</label>
+        <input type="text" id="company" required>
+        
+        <label>Mode</label>
+        <select id="mode">
+            <option value="remote">Remote</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="onsite">On-site</option>
+        </select>
+        
+        <label>Type</label>
+        <select id="type">
+            <option value="returnship">Returnship</option>
+            <option value="full-time">Full-time</option>
+            <option value="part-time">Part-time</option>
+        </select>
+        
+        <label>Tags (comma separated)</label>
+        <input type="text" id="tags" placeholder="#diversity, flexible">
+        
+        <label>Description</label>
+        <textarea id="description" rows="3"></textarea>
+        
+        <button type="submit">Add Job</button>
+    </form>
+    <div id="message"></div>
+
+    <script>
+        document.getElementById('jobForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                title: document.getElementById('title').value,
+                company: document.getElementById('company').value,
+                mode: document.getElementById('mode').value,
+                type: document.getElementById('type').value,
+                tags: document.getElementById('tags').value.split(',').map(t => t.trim()),
+                description: document.getElementById('description').value
+            };
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/jobs', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (result.success) {
+                    document.getElementById('message').innerHTML = '<div class="success">Job added successfully!</div>';
+                    document.getElementById('jobForm').reset();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Failed to add job: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
